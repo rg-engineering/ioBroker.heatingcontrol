@@ -56,6 +56,9 @@ const Check4Actor = require("./lib/devicedetect").Check4Actor;
 const Check4Sensor = require("./lib/devicedetect").Check4Sensor;
 const Check4TempSensor = require("./lib/devicedetect").Check4TempSensor;
 
+const HELP = require("./lib/help").HELP;
+const COMMANDS = require("./lib/help").COMMANDS;
+
 let SystemLanguage;
 
 let adapter;
@@ -109,6 +112,12 @@ function startAdapter(options) {
         message: async (obj) => {
             if (obj) {
                 switch (obj.command) {
+                    case "help":
+                        // description of all messages for AI agents and scripts
+                        if (obj.callback) {
+                            adapter.sendTo(obj.from, obj.command, { help: HELP, commands: COMMANDS }, obj.callback);
+                        }
+                        break;
                     case "send":
                         // e.g. send email or pushover or whatever
                         adapter.log.debug("send command");
@@ -120,10 +129,16 @@ function startAdapter(options) {
                     case "listRooms":
                         adapter.log.debug("got list rooms: not implemented");
                         //await ListRooms(obj);
+                        if (obj.callback) {
+                            adapter.sendTo(obj.from, obj.command, { error: "not implemented" }, obj.callback);
+                        }
                         break;
                     case "listFunctions":
                         adapter.log.debug("got list functions: not implemented");
                         //await ListFunctions(obj);
+                        if (obj.callback) {
+                            adapter.sendTo(obj.from, obj.command, { error: "not implemented" }, obj.callback);
+                        }
                         break;
                     case "listThermostats":
                         //adapter.log.debug("got list thermostats");
@@ -154,7 +169,9 @@ function startAdapter(options) {
                         await deleteUnusedDP(obj);
                         break;
                     case "Test":
-                        //adapter.sendTo(obj.from, obj.command, "das ist ein Test", obj.callback);
+                        if (obj.callback) {
+                            adapter.sendTo(obj.from, obj.command, "das ist ein Test", obj.callback);
+                        }
                         break;
                     case "getTelegramUser":
                         await GetTelegramUser(obj);
@@ -929,30 +946,9 @@ async function checkHeatingPeriod() {
             
             let isHeatingPeriod = false;
 
-            // if heating period is maintained as datapoints, prefer them over config values
-            let HeatingPeriodStartRaw = adapter.config.FixHeatingPeriodStart;
-            let HeatingPeriodEndRaw = adapter.config.FixHeatingPeriodEnd;
-
-            if (adapter.config.HeatingPeriodAsDP === true) {
-                try {
-                    const startState = await adapter.getStateAsync("FixHeatingPeriodStart");
-                    if (startState && startState.val !== null && startState.val !== undefined && String(startState.val).trim().length > 0) {
-                        HeatingPeriodStartRaw = String(startState.val);
-                        adapter.log.debug("using FixHeatingPeriodStart from datapoint instead of config: " + HeatingPeriodStartRaw);
-                    }
-                    const endState = await adapter.getStateAsync("FixHeatingPeriodEnd");
-                    if (endState && endState.val !== null && endState.val !== undefined && String(endState.val).trim().length > 0) {
-                        HeatingPeriodEndRaw = String(endState.val);
-                        adapter.log.debug("using FixHeatingPeriodEnd from datapoint instead of config: " + HeatingPeriodEndRaw);
-                    }
-                } catch (e) {
-                    adapter.log.warn("could not read heating period from datapoints, using config values [" + e + "]");
-                }
-            }
-
-            if (HeatingPeriodStartRaw && HeatingPeriodEndRaw && HeatingPeriodStartRaw.length > 0 && HeatingPeriodEndRaw.length > 0) {
-                const StartPeriod = HeatingPeriodStartRaw.split(/[.,/ -]/);
-                const EndPeriod = HeatingPeriodEndRaw.split(/[.,/ -]/);
+            if (adapter.config.FixHeatingPeriodStart.length > 0 && adapter.config.FixHeatingPeriodEnd.length > 0) {
+                const StartPeriod = adapter.config.FixHeatingPeriodStart.split(/[.,/ -]/);
+                const EndPeriod = adapter.config.FixHeatingPeriodEnd.split(/[.,/ -]/);
 
 
                 if (StartPeriod.length >= 2 && EndPeriod.length >= 2) {
