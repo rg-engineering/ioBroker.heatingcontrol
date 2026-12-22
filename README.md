@@ -297,7 +297,7 @@ When the adapter crashes or an other Code error happens, this error message that
 * (GermanBluefox) Fixed: the messages "listRooms" and "listFunctions" now answer (with an error, they are no longer implemented) and "Test" answers, so the sender no longer waits forever
 * (arteck) Fix updating active overrides when temperature or duration changes; add preset duration choices.
 * (René) dependencies updated
-
+* (Copilot) Use theme-aware tab colors and shared baseline and scrollbar styles in the admin UI.
 
 ### 3.3.1 (2026-09-12)
 * (René) dependencies updated

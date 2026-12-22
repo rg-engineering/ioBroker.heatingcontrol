@@ -12,16 +12,8 @@ body {
     height: 100%;
     overflow: hidden;
 }
-/* scrollbar */
-*::-webkit-scrollbar-track {
-    background-color: #ccc;
-}
 *::-webkit-scrollbar {
     width: 6px;
-    background-color: #ccc;
-}
-*::-webkit-scrollbar-thumb {
-    background-color: #575757;
 }
 
 #root {

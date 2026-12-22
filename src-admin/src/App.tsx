@@ -4,7 +4,7 @@
 import React from 'react';
 import { ThemeProvider, StyledEngineProvider } from '@mui/material/styles';
 
-import { AppBar, Tabs, Tab } from '@mui/material';
+import { AppBar, Tabs, Tab, CssBaseline } from "@mui/material";
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -19,6 +19,7 @@ import {
     type GenericAppProps,
     type GenericAppState,
     AdminConnection,
+    ScrollbarStyles,
 } from '@iobroker/gui-components';
 
 
@@ -45,6 +46,10 @@ import zhCnLang from './i18n/zh-cn.json';
 import type { HeatingControlAdapterConfig } from "./types";
 import LegacyMigrator from './MigrateData';
 
+function isModernTheme(theme: IobTheme): boolean {
+    return theme.name === "modernLight" || theme.name === "modernDark";
+}
+
 const styles: Record<string, any> = {
     tabContent: {
         padding: 10,
@@ -56,11 +61,14 @@ const styles: Record<string, any> = {
         height: 'calc(100% - 64px - 48px - 20px - 38px)',
         overflow: 'auto',
     },
+    tab: (theme: IobTheme): React.CSSProperties => ({
+        color: isModernTheme(theme) ? theme.palette.text.secondary : theme.palette.primary.contrastText,
+    }),
     selected: (theme: IobTheme): React.CSSProperties => ({
-        color: theme.palette.mode === 'dark' ? undefined : '#FFF !important',
+        color: isModernTheme(theme) ? theme.palette.primary.main : theme.palette.primary.contrastText,
     }),
     indicator: (theme: IobTheme): React.CSSProperties => ({
-        backgroundColor: theme.palette.mode === 'dark' ? theme.palette.secondary.main : '#FFF',
+        backgroundColor: isModernTheme(theme) ? theme.palette.primary.main : theme.palette.secondary.main,
     }),
 };
 
@@ -472,6 +480,7 @@ class App extends GenericApp<GenericAppProps, AppState> {
             return (
                 <StyledEngineProvider injectFirst>
                     <ThemeProvider theme={this.state.theme}>
+                        <CssBaseline />
                         <Loader themeType={this.state.themeType} />
                     </ThemeProvider>
                 </StyledEngineProvider>
@@ -481,6 +490,8 @@ class App extends GenericApp<GenericAppProps, AppState> {
         return (
             <StyledEngineProvider injectFirst>
                 <ThemeProvider theme={this.state.theme}>
+                    <CssBaseline />
+                    <ScrollbarStyles theme={this.state.theme} />
                     <div
                         className="App"
                         style={{
@@ -498,63 +509,78 @@ class App extends GenericApp<GenericAppProps, AppState> {
                         />
 
                         <AppBar position="static">
-                            <Box display="flex" alignItems="center" justifyContent="space-between">
-
-                            <Tabs
-                                indicatorColor="secondary"
-                                value={this.state.selectedTab || tabs[0].name}
-                                onChange={(_e, value) => {
-                                    this.setState({ selectedTab: value });
-                                    window.localStorage.setItem(`heatingcontrol.${this.instance}.selectedTab`, value);
-                                }}
-                                variant="scrollable"
-                                scrollButtons="auto"
-                                sx={{ '&.Mui-indicator': styles.indicator }}
+                            <Box
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="space-between"
                             >
-                                {tabs.map(tab => (
-                                    <Tab
-                                        value={tab.name}
-                                        sx={{ '&.Mui-selected': styles.selected }}
-                                        label={
-                                            tab.icon ? (
-                                                <>
-                                                    {tab.icon}
-                                                    {I18n.t(tab.title)}
-                                                </>
-                                            ) : (
-                                                I18n.t(tab.title)
-                                            )
-                                        }
-                                        data-name={tab.name}
-                                        key={tab.name}
-                                        title={tab.tooltip ? I18n.t(tab.tooltip) : undefined}
-                                    />
-                                ))}
-                            </Tabs>
+                                <Tabs
+                                    indicatorColor="secondary"
+                                    value={this.state.selectedTab || tabs[0].name}
+                                    onChange={(_e, value) => {
+                                        this.setState({ selectedTab: value });
+                                        window.localStorage.setItem(
+                                            `heatingcontrol.${this.instance}.selectedTab`,
+                                            value,
+                                        );
+                                    }}
+                                    variant="scrollable"
+                                    scrollButtons="auto"
+                                    sx={{
+                                        "& .MuiTabs-indicator": styles.indicator(this.state.theme),
+                                    }}
+                                >
+                                    {tabs.map(tab => (
+                                        <Tab
+                                            value={tab.name}
+                                            sx={{
+                                                ...styles.tab(this.state.theme),
+                                                "&.Mui-selected": styles.selected(this.state.theme),
+                                            }}
+                                            label={
+                                                tab.icon ? (
+                                                    <>
+                                                        {tab.icon}
+                                                        {I18n.t(tab.title)}
+                                                    </>
+                                                ) : (
+                                                    I18n.t(tab.title)
+                                                )
+                                            }
+                                            data-name={tab.name}
+                                            key={tab.name}
+                                            title={tab.tooltip ? I18n.t(tab.tooltip) : undefined}
+                                        />
+                                    ))}
+                                </Tabs>
 
-                            <Box display="flex" alignItems="center" pr={1}>
-                                <Tooltip title={I18n.t('Download configuration')}>
-                                    <IconButton
-                                        color="inherit"
-                                        onClick={this.onDownloadConfig}
-                                        size="large"
-                                        aria-label="download-config"
-                                    >
-                                        <CloudDownloadIcon />
-                                    </IconButton>
-                                </Tooltip>
-                                <Tooltip title={I18n.t('Upload configuration')}>
-                                    <IconButton
-                                        color="inherit"
-                                        onClick={this.onUploadClick}
-                                        size="large"
-                                        aria-label="upload-config"
-                                    >
-                                        <CloudUploadIcon />
-                                    </IconButton>
-                                </Tooltip>
+                                <Box
+                                    display="flex"
+                                    alignItems="center"
+                                    pr={1}
+                                >
+                                    <Tooltip title={I18n.t("Download configuration")}>
+                                        <IconButton
+                                            color="inherit"
+                                            onClick={this.onDownloadConfig}
+                                            size="large"
+                                            aria-label="download-config"
+                                        >
+                                            <CloudDownloadIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                    <Tooltip title={I18n.t("Upload configuration")}>
+                                        <IconButton
+                                            color="inherit"
+                                            onClick={this.onUploadClick}
+                                            size="large"
+                                            aria-label="upload-config"
+                                        >
+                                            <CloudUploadIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                </Box>
                             </Box>
-                        </Box>
                         </AppBar>
                         <div style={this.isIFrame ? styles.tabContentIFrame : styles.tabContent}>
                             {this.renderTab()}
