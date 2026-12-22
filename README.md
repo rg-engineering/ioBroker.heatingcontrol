@@ -292,7 +292,7 @@ When the adapter crashes or an other Code error happens, this error message that
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 --->
-### **WORK IN PROGRESS**
+### 3.4.0 (2026-12-22)
 * (GermanBluefox) Added the message "help": a description of the profiles, states and all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
 * (GermanBluefox) Fixed: the messages "listRooms" and "listFunctions" now answer (with an error, they are no longer implemented) and "Test" answers, so the sender no longer waits forever
 * (arteck) Fix updating active overrides when temperature or duration changes; add preset duration choices.
@@ -335,11 +335,6 @@ When the adapter crashes or an other Code error happens, this error message that
 ### 3.1.3 (2026-04-11)
 * (René) fix in migrate data: wait, until room list is available and check if room list is empty, otherwise do not migrate data to avoid removing rooms
 * (René) changelog_old.md added
-
-### 3.1.1 (2026-04-08)
-* (René) some logs in migrate data
-* (René) issue #781: fix upload configuration
-
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
