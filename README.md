@@ -298,6 +298,7 @@ When the adapter crashes or an other Code error happens, this error message that
 * (arteck) Fix updating active overrides when temperature or duration changes; add preset duration choices.
 * (René) dependencies updated
 * (Copilot) Use theme-aware tab colors and shared baseline and scrollbar styles in the admin UI.
+* (Copilot) Improve tab layout on narrow screens and align loading and OID controls with the active theme.
 
 ### 3.3.1 (2026-09-12)
 * (René) dependencies updated

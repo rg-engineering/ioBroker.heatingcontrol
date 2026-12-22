@@ -481,7 +481,10 @@ class App extends GenericApp<GenericAppProps, AppState> {
                 <StyledEngineProvider injectFirst>
                     <ThemeProvider theme={this.state.theme}>
                         <CssBaseline />
-                        <Loader themeType={this.state.themeType} />
+                        <Loader
+                            themeType={this.state.themeType}
+                            backgroundColor={this.state.theme.palette.background.default}
+                        />
                     </ThemeProvider>
                 </StyledEngineProvider>
             );
@@ -508,78 +511,69 @@ class App extends GenericApp<GenericAppProps, AppState> {
                             onChange={this.onUploadChange}
                         />
 
-                        <AppBar position="static">
-                            <Box
-                                display="flex"
-                                alignItems="center"
-                                justifyContent="space-between"
+                        <AppBar
+                            position="static"
+                            sx={{ flexDirection: "row", alignItems: "center" }}
+                        >
+                            <Tabs
+                                indicatorColor="secondary"
+                                value={this.state.selectedTab || tabs[0].name}
+                                onChange={(_e, value) => {
+                                    this.setState({ selectedTab: value });
+                                    window.localStorage.setItem(`heatingcontrol.${this.instance}.selectedTab`, value);
+                                }}
+                                variant="scrollable"
+                                scrollButtons="auto"
+                                sx={{
+                                    flexGrow: 1,
+                                    minWidth: 0,
+                                    "& .MuiTabs-indicator": styles.indicator(this.state.theme),
+                                }}
                             >
-                                <Tabs
-                                    indicatorColor="secondary"
-                                    value={this.state.selectedTab || tabs[0].name}
-                                    onChange={(_e, value) => {
-                                        this.setState({ selectedTab: value });
-                                        window.localStorage.setItem(
-                                            `heatingcontrol.${this.instance}.selectedTab`,
-                                            value,
-                                        );
-                                    }}
-                                    variant="scrollable"
-                                    scrollButtons="auto"
-                                    sx={{
-                                        "& .MuiTabs-indicator": styles.indicator(this.state.theme),
-                                    }}
-                                >
-                                    {tabs.map(tab => (
-                                        <Tab
-                                            value={tab.name}
-                                            sx={{
-                                                ...styles.tab(this.state.theme),
-                                                "&.Mui-selected": styles.selected(this.state.theme),
-                                            }}
-                                            label={
-                                                tab.icon ? (
-                                                    <>
-                                                        {tab.icon}
-                                                        {I18n.t(tab.title)}
-                                                    </>
-                                                ) : (
-                                                    I18n.t(tab.title)
-                                                )
-                                            }
-                                            data-name={tab.name}
-                                            key={tab.name}
-                                            title={tab.tooltip ? I18n.t(tab.tooltip) : undefined}
-                                        />
-                                    ))}
-                                </Tabs>
-
-                                <Box
-                                    display="flex"
-                                    alignItems="center"
-                                    pr={1}
-                                >
-                                    <Tooltip title={I18n.t("Download configuration")}>
-                                        <IconButton
-                                            color="inherit"
-                                            onClick={this.onDownloadConfig}
-                                            size="large"
-                                            aria-label="download-config"
-                                        >
-                                            <CloudDownloadIcon />
-                                        </IconButton>
-                                    </Tooltip>
-                                    <Tooltip title={I18n.t("Upload configuration")}>
-                                        <IconButton
-                                            color="inherit"
-                                            onClick={this.onUploadClick}
-                                            size="large"
-                                            aria-label="upload-config"
-                                        >
-                                            <CloudUploadIcon />
-                                        </IconButton>
-                                    </Tooltip>
-                                </Box>
+                                {tabs.map(tab => (
+                                    <Tab
+                                        value={tab.name}
+                                        sx={{
+                                            ...styles.tab(this.state.theme),
+                                            "&.Mui-selected": styles.selected(this.state.theme),
+                                        }}
+                                        label={
+                                            tab.icon ? (
+                                                <>
+                                                    {tab.icon}
+                                                    {I18n.t(tab.title)}
+                                                </>
+                                            ) : (
+                                                I18n.t(tab.title)
+                                            )
+                                        }
+                                        data-name={tab.name}
+                                        key={tab.name}
+                                        title={tab.tooltip ? I18n.t(tab.tooltip) : undefined}
+                                    />
+                                ))}
+                            </Tabs>
+                            <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
+                                <Tooltip title={I18n.t("Download configuration")}>
+                                    <IconButton
+                                        color="inherit"
+                                        onClick={this.onDownloadConfig}
+                                        size="large"
+                                        aria-label="download-config"
+                                    >
+                                        <CloudDownloadIcon />
+                                    </IconButton>
+                                </Tooltip>
+                                <Tooltip title={I18n.t("Upload configuration")}>
+                                    <IconButton
+                                        color="inherit"
+                                        onClick={this.onUploadClick}
+                                        size="large"
+                                        aria-label="upload-config"
+                                    >
+                                        <CloudUploadIcon />
+                                    </IconButton>
+                                </Tooltip>
                             </Box>
                         </AppBar>
                         <div style={this.isIFrame ? styles.tabContentIFrame : styles.tabContent}>

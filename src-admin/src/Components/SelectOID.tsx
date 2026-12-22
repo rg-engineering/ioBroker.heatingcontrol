@@ -85,7 +85,7 @@ export default function SelectOID(props: Props): React.JSX.Element {
                     }}
                 />
                 <Button
-                    color="grey"
+                    color="primary"
                     disabled={disabled}
                     style={styles.button}
                     size="small"
