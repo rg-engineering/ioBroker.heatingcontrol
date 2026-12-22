@@ -3,8 +3,6 @@
 * (René) some logs in migrate data
 * (René) issue #781: fix upload configuration
 
-
-
 ## 3.1.0 (2026-03-16)
 * (softwarecrash) Add optional window-open thermostat priority
 * (René) changes requested by adapter checker

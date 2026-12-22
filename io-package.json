@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "heatingcontrol",
-    "version": "3.4.0",
+    "version": "3.4.1",
     "news": {
       "3.4.1": {
         "en": "Added the message \"help\": a description of the profiles, states and all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nFixed: the messages \"listRooms\" and \"listFunctions\" now answer (with an error, they are no longer implemented) and \"Test\" answers, so the sender no longer waits forever\nFix updating active overrides when temperature or duration changes; add preset duration choices.\ndependencies updated\nUse theme-aware tab colors and shared baseline and scrollbar styles in the admin UI.\nImprove tab layout on narrow screens and align loading and OID controls with the active theme.",
