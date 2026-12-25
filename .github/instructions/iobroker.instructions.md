@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.ts,**/*.tsx,**/io-package.json,**/admin/**,**/src-admin/**"
+applyTo: "**/*"
 ---
 
 # ioBroker Adapter Development Instructions
@@ -510,6 +510,248 @@ For changes involving an external API, additionally verify that:
 - the existing HTTP client is preserved unless changing it was required;
 - unexpected or incomplete API responses are handled appropriately;
 - only the necessary mapping/parsing behavior was changed.
+
+---
+
+# 23. Git Workflow and Feature Branches
+
+Every development task must be performed on a dedicated feature branch.
+
+Before changing files:
+
+- inspect `git status`, the current branch, and the repository's branch conventions;
+- create a dedicated branch with a short, descriptive name derived from the task, using the `feature/` prefix (for example, `feature/add-weather-alerts`);
+- do not implement changes directly on `master` or another protected integration branch;
+- preserve all pre-existing working-tree changes; never overwrite, discard, stash, or include them without authorization.
+
+If a suitable task-specific feature branch already exists and is the current branch, continue using it rather than creating a duplicate. If the current branch is `master` or another unsuitable branch, create the feature branch before editing. If branch creation is not possible, stop before modifying files and report the problem.
+
+After implementation, create a commit on the feature branch only after all required validation commands have completed successfully and the final diff has been reviewed. Use a concise, meaningful commit message that follows the repository's existing convention. If no convention exists, use a prefix such as `feat:`, `fix:`, `docs:`, `test:`, or `chore:`.
+
+Never merge a feature branch into `master`, under any circumstances. Do not push, create a pull request, rebase, or modify remote branches unless the user explicitly requests that particular action. A completed task remains committed on its feature branch.
+
+---
+
+# 24. README and GitHub Issue References
+
+When creating or updating README documentation, check whether a GitHub issue or ticket is associated with the task. If a relevant issue exists, include its exact reference in the README section describing the change, feature, or limitation.
+
+- Use the actual issue number and/or URL; never invent a ticket reference.
+- If no relevant issue exists, do not add a placeholder or fabricate a reference.
+- Do not add unrelated issue references merely to satisfy this rule.
+
+---
+
+# 25. Preview Images
+
+All preview images committed to the repository must use PNG format (`.png`).
+
+Do not add preview images in JPEG, WebP, GIF, or other formats. If an existing preview image must be updated, use PNG for the replacement. Do not convert or modify unrelated image assets as part of an unrelated task.
+
+---
+
+# 26. Translation Workflow
+
+For adapter translations, manually maintain only the English source translation.
+
+When translation content changes:
+
+- update the English source using the repository's existing translation structure;
+- run `npm run translate` to generate or update the other language translations;
+- do not manually edit the non-English translation files;
+- inspect the generated changes and ensure that unrelated translation content was not unintentionally changed.
+
+If the translation script is missing or fails, report this and do not silently substitute a different translation workflow.
+
+---
+
+# 27. Unit Tests and Validation
+
+Every code change must include appropriate unit tests for the changed behavior. Add or update focused tests; do not rely solely on existing tests when the change introduces or modifies behavior.
+
+At the end of every development task, run the following commands from the appropriate project directory:
+
+```bash
+npm run build
+npm run test
+npm run lint
+```
+
+Also run the relevant unit tests after adding or changing them. Unit tests must be executed as part of the final validation, not merely added. If `npm run test` already runs the complete unit-test suite, it may also satisfy this unit-test execution requirement; otherwise, run the project's dedicated unit-test command as well.
+
+- Do not skip a command because another command has already failed; run the remaining commands where it is safe and useful to do so.
+- If a required script does not exist in `package.json`, report that fact explicitly. Do not invent a replacement command.
+- Report the result of each command accurately, including failures and tests that could not be run.
+- Do not create a commit unless all three required scripts exist and all required validation commands have completed successfully. If a script is missing, report that explicitly and leave the changes uncommitted unless the user provides an alternative validation instruction.
+- If a command fails, investigate and fix the issue where it is within the task scope, then rerun the affected validation. Otherwise, report the failure and leave the changes uncommitted.
+
+---
+
+# 28. Preserve Comments and Log Statements
+
+Do not remove existing code comments or log statements without a clear, task-related technical reason.
+
+Comments and logs may document intent, aid troubleshooting, or be relied upon during support and maintenance. Their apparent redundancy or stylistic preference is not sufficient justification for deletion.
+
+If a comment or log statement appears obsolete, redundant, misleading, or unnecessary:
+
+- leave it in place by default;
+- explain why it may be worth removing or changing;
+- ask for approval before deleting it, unless its removal is strictly necessary for the explicitly requested change or to correct demonstrably harmful behavior.
+
+Never remove comments or logs as incidental cleanup in an unrelated change. Continue to follow the existing logging and secret-handling rules in this instruction file.
+
+---
+
+# 29. Analyze the Repository Before Implementation
+
+Before implementing a task, inspect the repository and understand the relevant existing implementation.
+
+- Read the applicable Copilot instructions and project-specific documentation.
+- Inspect the relevant source files, call sites, types, configuration, and existing tests.
+- Identify the established patterns and conventions for the affected area.
+- Understand the current behavior and dependencies before changing it.
+- Do not infer repository behavior from filenames, types, or assumptions alone.
+- If the task or available evidence is insufficient to determine the intended behavior, ask for clarification rather than guessing.
+
+Do not begin implementation until the relevant existing behavior and project conventions are sufficiently understood.
+
+---
+
+# 30. Keep Changes Strictly Within the Task Scope
+
+Make only changes that are necessary to fulfill the explicit task.
+
+- Do not perform unrelated refactoring, cleanup, modernization, formatting, renaming, or restructuring.
+- Do not introduce additional features or behavior that the user did not request.
+- Do not modify unrelated files or generated assets.
+- Do not change public interfaces, configuration, dependencies, or runtime behavior as incidental improvements.
+- If an additional issue is discovered, report it separately instead of silently expanding the task.
+- Preserve all pre-existing user changes, including uncommitted changes, and never overwrite or revert them.
+
+If a broader change appears necessary, explain why and obtain approval before proceeding.
+
+---
+
+# 31. Review Git Changes Before Committing
+
+Before staging or committing, inspect the complete working-tree changes.
+
+- Run `git status` and review `git diff`.
+- Review `git diff --staged` before committing.
+- Stage only files and hunks belonging to the current task.
+- Ensure that unrelated or pre-existing user changes are not included.
+- Check for credentials, API keys, access tokens, passwords, private data, local configuration, and other secrets.
+- Check that generated files and build artifacts are included only when the repository requires them.
+- Confirm that the commit is being created on the intended feature branch.
+
+Never stage or commit all changes blindly with commands such as `git add .` or `git add -A` when unrelated or pre-existing changes may be present. Do not amend or rewrite existing commits unless explicitly requested.
+
+---
+
+# 32. Write Meaningful Tests
+
+Tests must verify observable behavior and meaningful expected outcomes.
+
+- Add or update focused unit tests for every code change that introduces or changes behavior.
+- Cover relevant normal cases, boundary conditions, invalid input, and error paths where applicable.
+- For bug fixes, add a regression test that reproduces the reported problem whenever practical.
+- Use the repository's existing test framework, fixtures, mocks, naming, and organization.
+- Do not create tests that merely execute code without asserting meaningful outcomes.
+- Do not weaken, skip, delete, or change assertions in existing tests just to make the suite pass.
+- Do not mock away the behavior that the test is intended to verify.
+
+For changes limited to documentation, translations, or image assets, new unit tests are not required unless executable behavior is also affected. The required validation commands in Section 27 still apply.
+
+---
+
+# 33. Verify External API Behavior
+
+When changing an external API integration:
+
+- Use official API documentation and/or verified sample requests and responses where available.
+- Verify endpoint paths, parameters, authentication, payloads, response fields, types, units, limits, and error semantics.
+- Distinguish documented facts from assumptions and inferred behavior.
+- Do not invent fields, response structures, limits, or semantics.
+- Consider missing fields, null values, unexpected types, malformed responses, rate limits, timeouts, and authentication failures.
+- Preserve compatibility with the API versions and user configurations supported by the adapter.
+- Ask for clarification when the available documentation or sample data does not establish the required behavior.
+
+A successful HTTP response alone does not prove that the returned application data is valid.
+
+---
+
+# 34. Dependencies and Lockfiles
+
+Follow the dependency rules in Section 19 and apply the following safeguards:
+
+- Change dependencies only when required by the explicit task.
+- Do not perform broad dependency updates or modernization as part of unrelated work.
+- Update `package-lock.json` only when dependency declarations or the resolved dependency tree actually need to change.
+- Do not manually edit generated lockfile contents.
+- Avoid unrelated lockfile churn.
+- Consider supported Node.js versions, ioBroker compatibility, module format, TypeScript compatibility, and the project's CI environment.
+- Explain necessary dependency changes and keep them focused.
+
+---
+
+# 35. Keep Documentation Consistent
+
+When a change affects documented behavior, review and update the relevant documentation.
+
+- Keep README content, configuration descriptions, examples, and technical documentation consistent with the implementation.
+- Document new or changed configuration options, defaults, limitations, and relevant compatibility considerations.
+- Update examples when their behavior or interfaces change.
+- Preserve relevant GitHub issue references as described in Section 24.
+- Do not claim that a feature, option, or behavior exists unless it is implemented and verified.
+- Do not create unrelated documentation changes merely for completeness.
+
+---
+
+# 36. Control Version and Release Changes
+
+Do not perform release-management actions as part of ordinary development tasks.
+
+- Do not change the adapter version unless the user explicitly requests a version change or it is an explicit part of the task.
+- Do not create release tags, publish packages, or trigger releases unless explicitly requested.
+- Do not prepare or publish a changelog containing unimplemented or unverified changes.
+- Keep implementation commits separate from release preparation unless the user requests otherwise.
+
+---
+
+# 37. Avoid Destructive Git Operations
+
+Do not execute destructive or history-rewriting Git operations unless the user explicitly requests the exact operation and its consequences are clear.
+
+This includes, but is not limited to:
+
+- `git reset --hard`;
+- `git clean -fd` or other clean operations that remove untracked files;
+- force-pushes;
+- deleting branches or tags;
+- rewriting or amending existing commits;
+- commands that discard, overwrite, or silently replace user changes.
+
+Never merge a feature branch into `master`. This prohibition is absolute and is not overridden by ordinary task completion or a successful test run.
+
+If cleanup or history modification appears necessary, explain the situation and ask for explicit approval before taking action.
+
+---
+
+# 38. Provide a Verifiable Completion Report
+
+At the end of each task, provide a concise and factual report containing:
+
+1. A summary of the implemented changes.
+2. The relevant files changed.
+3. The tests added or updated.
+4. The exact validation commands executed and their results (`npm run build`, `npm run test`, and `npm run lint`, plus any separate unit-test command where needed).
+5. Any command that was unavailable, skipped, or failed, with the reason.
+6. The feature branch name.
+7. The commit hash and commit message, if a commit was created.
+8. Known limitations, unresolved issues, or follow-up recommendations.
+
+Never report a command, test, build, lint check, commit, or other action as successful unless it was actually executed and its result verified. Clearly distinguish completed work from recommendations or work that remains open.
 
 ---
 
