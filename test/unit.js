@@ -2,7 +2,7 @@ const path = require("path");
 const { expect } = require("chai");
 const { tests } = require("@iobroker/testing");
 const { CheckOverride } = require("../lib/database.js");
-const { CreateDatapoints } = require("../lib/datapoints.js");
+const { CreateDatapoints, SetDefaults } = require("../lib/datapoints.js");
 const { getHeatingPeriodDates, isInHeatingPeriod, parseDayMonth, refreshHeatingPeriod } = require("../lib/heating-period.js");
 
 function createOverrideAdapter({ temperature, duration, overrideMode = 1, extendOverride = false }) {
@@ -347,6 +347,28 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(roomState.states).to.deep.equal(overrideDurations);
                 expect(visState).to.include({ role: "value.select", type: "string", unit: "" });
                 expect(visState.states).to.deep.equal(overrideDurations);
+            });
+
+            it("uses the common default heating period and preserves existing datapoint values", async () => {
+                const adapter = createDatapointAdapter();
+                adapter.config.UseFixHeatingPeriod = true;
+                adapter.config.HeatingPeriodAsDP = true;
+
+                await CreateDatapoints(adapter, "en");
+                await SetDefaults();
+
+                expect(adapter.states.get("FixHeatingPeriodStart")).to.deep.equal({ ack: true, val: "01.10" });
+                expect(adapter.states.get("FixHeatingPeriodEnd")).to.deep.equal({ ack: true, val: "31.03" });
+
+                const existingAdapter = createDatapointAdapter();
+                existingAdapter.config.UseFixHeatingPeriod = true;
+                existingAdapter.config.HeatingPeriodAsDP = true;
+                existingAdapter.states.set("FixHeatingPeriodEnd", { ack: true, val: "01.04" });
+
+                await CreateDatapoints(existingAdapter, "en");
+                await SetDefaults();
+
+                expect(existingAdapter.states.get("FixHeatingPeriodEnd")).to.deep.equal({ ack: true, val: "01.04" });
             });
 
             it("retains existing heating-period states but makes them read-only when disabled", async () => {

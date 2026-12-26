@@ -54,12 +54,12 @@ Nicht im Umfang: Neugestaltung der Heizungssteuerung oder sonstige unabhängige 
 3. Da Admin-Tabs unmounten, liegen die Auswahlwerte im übergeordneten App-State und werden instanzbezogen in `localStorage` gespeichert; sie bleiben so über Tabwechsel und erneutes Öffnen des Admins erhalten.
 4. Die fehlende Übersetzung für `HeatingPeriodAsDP` wurde in allen elf von der Admin-App geladenen Sprachdateien ergänzt.
 
-### Phase 4 – Defaults und Dokumentation
+### Phase 4 – Defaults und Dokumentation (implementiert)
 
-1. `HeatingPeriodAsDP: false` explizit als nativen Standardwert festlegen.
-2. Einen einzigen Standardzeitraum auswählen; `io-package.json` und `lib/datapoints.js` angleichen. Eine Änderung der bislang gültigen Datenpunkt-Defaults muss auf Upgrade-Kompatibilität geprüft werden.
-3. Dokumentieren, dass die Datenpunktwerte `DD.MM` ohne Jahr darstellen und welche Formate tatsächlich akzeptiert werden.
-4. README nur mit dem nach Umsetzung geltenden Verhalten aktualisieren; bis dahin muss sie die eingeschränkte/inkonsistente DP-Unterstützung ausdrücklich als noch nicht zuverlässig kennzeichnen.
+1. `HeatingPeriodAsDP: false` ist explizit als nativer Standardwert festgelegt.
+2. Der gemeinsame Standardzeitraum ist `01.10` bis `31.03`, entsprechend den bestehenden nativen Konfigurationswerten. Neue Datenpunktwerte erhalten denselben Zeitraum. `SetDefault` überschreibt vorhandene States nicht; damit bleiben bisherige Werte wie `01.04` bei bestehenden Installationen erhalten.
+3. Dokumentiert ist, dass Datenpunktwerte Tag und Monat ohne Jahr enthalten. Akzeptiert werden ein- oder zweistellige Tages-/Monatswerte, Punkt, Komma, Schrägstrich, Bindestrich oder Leerzeichen als Trenner sowie ein optionaler abschließender Punkt.
+4. Die README beschreibt den implementierten Standard, die Opt-in-Aktivierung und das tatsächliche Laufzeitverhalten.
 
 ## Geplante Tests
 
@@ -70,6 +70,7 @@ Die vorhandenen Unit-Tests liegen in `test/unit.js`; neue Fälle sollten in das 
 - Ein fehlender/ungültiger DP-Wert wird nachvollziehbar gemeldet und führt nicht zu einer falsch als gültig behandelten Periode.
 - Periode innerhalb eines Kalenderjahres, Periode über den Jahreswechsel, Start-/Endgrenzen sowie ungültiger Kalendertag.
 - DP-Änderung aktualisiert sowohl Cron-Planung als auch `HeatingPeriodActive` ohne Adapterneustart.
+- Neue Heizperioden-Datenpunkte erhalten `01.10` bis `31.03`; bereits vorhandene Werte werden nicht durch Defaults überschrieben.
 - Raum-/Funktionsauswahl ruft keine native Konfigurationsänderung aus und erzeugt keine Dirty-Markierung; die Auswahl bleibt über Tabwechsel erhalten und echte Änderungen an Raumdaten bleiben speicherbar.
 
 ## Abnahmekriterien
@@ -81,7 +82,6 @@ Die vorhandenen Unit-Tests liegen in `test/unit.js`; neue Fälle sollten in das 
 - Ein bloßer Raum-/Funktionswechsel aktiviert nicht den Speichern-Button; tatsächliche Konfigurationsänderungen funktionieren weiterhin.
 - Die UI-Übersetzung, Defaults und README stimmen mit der implementierten Funktion überein.
 
-## Noch zu entscheiden
+## Upgrade-Kompatibilität
 
-- Ob nach außen nur `DD.MM` gelten soll oder zur Kompatibilität bestehende Trennzeichenvarianten weiterhin akzeptiert werden.
-- Welcher Standard-Endtag gelten soll: `31.03` aus der Instanzkonfiguration oder `01.04` aus den bisherigen Datenpunkt-Defaults.
+- Vorhandene Heizperioden-Datenpunkte werden nicht migriert oder mit Defaults überschrieben. Nur fehlende/uninitialisierte Werte erhalten den gemeinsamen Standardzeitraum.
