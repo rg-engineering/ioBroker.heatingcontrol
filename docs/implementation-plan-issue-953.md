@@ -1,0 +1,89 @@
+# Implementierungsplan: Issue #953 – Heizperiode per Datenpunkt
+
+**Issue:** [#953 – HeatingPeriodAsDP funktioniert nicht korrekt](https://github.com/rg-engineering/ioBroker.heatingcontrol/issues/953)
+**Arbeits-Branch:** `feature/issue-953-heating-period-datapoints`
+**Status:** Phase 1 implementiert; Phase 2 und weitere Phasen sind nicht freigegeben.
+
+## Ziel und Umfang
+
+Die auswählbare Datenpunkt-Steuerung der vordefinierten Heizperiode soll von der Initialisierung bis zur Laufzeit konsistent funktionieren. Außerdem soll ein bloßes Auswählen eines Raums oder einer Funktion in der Admin-Oberfläche keine Konfigurationsänderung und keinen aktivierten Speichern-Button verursachen.
+
+Im Umfang:
+
+- Heizperiodenstart und -ende je nach Konfiguration einheitlich aus Instanzwerten oder Datenpunkten lesen.
+- Gültigkeit der Datumsangaben prüfen und den aktiven Zeitraum einschließlich Jahreswechsel berechnen.
+- Änderungen der Start-/End-Datenpunkte unverzüglich auf Status und Zeitplanung anwenden.
+- Admin-Auswahlzustände von persistierten Adaptereinstellungen trennen.
+- Standardwerte, Info-Datenpunkte, Übersetzungen und Nutzer-Dokumentation konsistent halten.
+
+Nicht im Umfang: Neugestaltung der Heizungssteuerung oder sonstige unabhängige Admin-/Adapterfehler.
+
+## Analyse des ursprünglichen Ist-Zustands
+
+- `main.js`, `checkHeatingPeriod()` prüft beim Adapterstart ausschließlich `adapter.config.FixHeatingPeriodStart` und `adapter.config.FixHeatingPeriodEnd`. `HeatingPeriodAsDP` wird dabei nicht berücksichtigt. Bei abweichenden oder leeren Konfigurationswerten kann die Initialprüfung `HeatingPeriodActive` auf `false` setzen, obwohl die Datenpunktwerte eine aktive Periode beschreiben.
+- `lib/cronjobs.js`, `CreateCron4HeatingPeriod()` liest bei `HeatingPeriodAsDP` bereits die States `FixHeatingPeriodStart` und `FixHeatingPeriodEnd`. Cron-Planung und initiale Statusberechnung verwenden damit unterschiedliche Datenquellen.
+- Der Handler für Änderungen dieser States in `main.js` plant Cron-Jobs neu, ruft aber die Statusprüfung nicht auf. Eine Änderung der Werte muss daher nicht sofort den aktuellen Status aktualisieren.
+- Der Cron-Code enthält eine lokale Datumsvalidierung; die Startprüfung parst die Konfigurationsstrings separat. Die Prüfungen unterscheiden sich und die Cron-Prüfung validiert aktuell insbesondere nicht jeden tatsächlich existierenden Kalendertag.
+- `lib/datapoints.js` erstellt und initialisiert die steuernden States nur bei aktivierten Optionen. Die Info-States für Start und Ende werden dagegen aus der Instanzkonfiguration befüllt.
+- `HeatingPeriodAsDP` ist im Admin-Formular vorhanden, aber der Übersetzungsschlüssel fehlt in den Admin-Sprachdateien. Der native Standardwert ist in `io-package.json` nicht explizit gesetzt.
+- Die Datenpunkt-Defaults `01.10` / `01.04` weichen von den nativen Instanzdefaults `01.10.` / `31.03.` ab.
+- `src-admin/src/Tabs/RoomSettings.tsx` ruft beim Ändern der Raum- und Funktionsauswahl `changeNative()` auf und schreibt `roomSelector` bzw. `functionSelector` in die native Konfiguration. Damit wird eine UI-Auswahl als persistierte Konfigurationsänderung behandelt.
+
+## Vorgeschlagene Umsetzung
+
+### Phase 1 – Gemeinsame Heizperiodenlogik (implementiert)
+
+1. Eine gemeinsame, testbare Logik zum Lesen und Validieren der Start-/Endwerte einführen und von Initialprüfung sowie Cron-Planung wiederverwenden.
+2. Bei `HeatingPeriodAsDP === true` beide Werte aus den States lesen; andernfalls beide aus der Adapterkonfiguration. Nicht stillschweigend je einen DP-Wert mit einem Config-Wert mischen, wenn ein State fehlt oder ungültig ist.
+3. Kanonisches Format für Benutzer ist `DD.MM`, zum Beispiel `01.10` und `31.03`. Aus Rückwärtskompatibilitätsgründen bleiben zusätzlich die schon vom Cron-Code akzeptierten Trennzeichen Punkt, Komma, Schrägstrich, Bindestrich oder Leerzeichen sowie ein optionaler abschließender Punkt gültig.
+4. Ungültige, fehlende oder nur teilweise gesetzte Werte mit einer klaren Adaptermeldung behandeln und nicht als erfolgreiche Periode interpretieren.
+5. Den aktiven Zeitraum korrekt für normale und über Jahreswechsel laufende Perioden berechnen. Datumskonstruktion darf nicht von Tageswerten des aktuellen Datums abhängen, die bei `setMonth`/`setDate` in einen anderen Monat rollen.
+6. Vorhandenes Randverhalten (Beginn/Ende des Zeitraums, Zeitzone sowie Cron-Ausführungszeiten) prüfen und in Tests festhalten, statt es unbeabsichtigt zu ändern.
+
+### Phase 2 – Laufzeitänderungen und State-Lifecycle
+
+1. Nach gültiger Änderung eines Start-/End-States Cron-Jobs neu aufsetzen und unmittelbar danach die aktuelle Heizperiodenaktivität neu berechnen.
+2. Sicherstellen, dass bestätigte (acknowledged) States und initiale Defaults zuverlässig gelesen werden, bevor die erste Statusberechnung erfolgt.
+3. Für deaktivierte Optionen festlegen, wie vorhandene States behandelt werden. Empfehlung: States nicht unbedacht löschen, da Skripte davon abhängen können; sie bei deaktivierter DP-Steuerung nicht mehr als Quelle abonnieren/verwenden und ihre Bedienbarkeit bzw. Beschreibung nachvollziehbar halten.
+4. Info-States `info.FixHeatingPeriodStart` und `info.FixHeatingPeriodEnd` sollen dieselbe aktive Quelle widerspiegeln, oder eindeutig als reine Instanz-Konfigurationswerte bezeichnet werden.
+
+### Phase 3 – Admin-Oberfläche und Übersetzungen
+
+1. Raum- und Funktionsauswahl als UI-Zustand halten und bei deren Änderung kein `changeNative()` aufrufen.
+2. `roomSelector` und `functionSelector` aus dem persistierten Konfigurationsmodell entfernen, sofern keine andere Laufzeitabhängigkeit besteht. Falls bestehende Instanzen diese Felder enthalten, sie ignorieren bzw. kompatibel einlesen, aber nicht weiter als Änderung speichern.
+3. Prüfen, ob die Auswahl beim Wechsel zwischen Admin-Tabs erhalten bleiben muss. Falls ja, UI-State in der Admin-App halten, nicht in `native` persistieren.
+4. Übersetzung für `HeatingPeriodAsDP` mindestens in `de.json` und `en.json` ergänzen; weitere gepflegte Admin-Sprachen gemäß Projektworkflow aktualisieren.
+
+### Phase 4 – Defaults und Dokumentation
+
+1. `HeatingPeriodAsDP: false` explizit als nativen Standardwert festlegen.
+2. Einen einzigen Standardzeitraum auswählen; `io-package.json` und `lib/datapoints.js` angleichen. Eine Änderung der bislang gültigen Datenpunkt-Defaults muss auf Upgrade-Kompatibilität geprüft werden.
+3. Dokumentieren, dass die Datenpunktwerte `DD.MM` ohne Jahr darstellen und welche Formate tatsächlich akzeptiert werden.
+4. README nur mit dem nach Umsetzung geltenden Verhalten aktualisieren; bis dahin muss sie die eingeschränkte/inkonsistente DP-Unterstützung ausdrücklich als noch nicht zuverlässig kennzeichnen.
+
+## Geplante Tests
+
+Die vorhandenen Unit-Tests liegen in `test/unit.js`; neue Fälle sollten in das bestehende Testmuster integriert werden.
+
+- Konfigurationsmodus verwendet die Instanzwerte und ignoriert Datenpunktwerte.
+- DP-Modus verwendet beide DP-Werte auch dann, wenn die Instanzwerte abweichen.
+- Ein fehlender/ungültiger DP-Wert wird nachvollziehbar gemeldet und führt nicht zu einer falsch als gültig behandelten Periode.
+- Periode innerhalb eines Kalenderjahres, Periode über den Jahreswechsel, Start-/Endgrenzen sowie ungültiger Kalendertag.
+- DP-Änderung aktualisiert sowohl Cron-Planung als auch `HeatingPeriodActive` ohne Adapterneustart.
+- Raum-/Funktionsauswahl ruft keine native Konfigurationsänderung aus und erzeugt keine Dirty-Markierung; echte Änderungen an Raumdaten bleiben speicherbar.
+
+## Abnahmekriterien
+
+- Startprüfung und Cron-Planung verwenden dieselbe aktive Quelle und dieselben Validierungsregeln.
+- Bei DP-Modus steuern die beiden Datenpunkte den aktuellen Status nach Start und nach Änderung.
+- Jahreswechsel- und Datumsgrenzen verhalten sich reproduzierbar und sind durch Tests abgesichert.
+- Ungültige Eingaben werden explizit protokolliert; es gibt keinen stillen Rückfall auf Werte aus der anderen Quelle.
+- Ein bloßer Raum-/Funktionswechsel aktiviert nicht den Speichern-Button; tatsächliche Konfigurationsänderungen funktionieren weiterhin.
+- Die UI-Übersetzung, Defaults und README stimmen mit der implementierten Funktion überein.
+
+## Noch zu entscheiden
+
+- Ob nach außen nur `DD.MM` gelten soll oder zur Kompatibilität bestehende Trennzeichenvarianten weiterhin akzeptiert werden.
+- Welcher Standard-Endtag gelten soll: `31.03` aus der Instanzkonfiguration oder `01.04` aus den bisherigen Datenpunkt-Defaults.
+- Ob die `info.*`-States die aktive Datenpunktquelle oder ausschließlich Instanzwerte abbilden sollen.
+- Ob deaktivierte DP-Steuerung erzeugte States unverändert bestehen lässt oder deren Metadaten aktualisiert.

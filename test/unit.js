@@ -3,6 +3,7 @@ const { expect } = require("chai");
 const { tests } = require("@iobroker/testing");
 const { CheckOverride } = require("../lib/database.js");
 const { CreateDatapoints } = require("../lib/datapoints.js");
+const { getHeatingPeriodDates, isInHeatingPeriod, parseDayMonth } = require("../lib/heating-period.js");
 
 function createOverrideAdapter({ temperature, duration, overrideMode = 1, extendOverride = false }) {
     const states = {
@@ -88,6 +89,83 @@ const overrideDurations = {
 
 tests.unit(path.join(__dirname, ".."), {
     defineAdditionalTests() {
+        describe("Heating period", () => {
+            it("uses instance configuration when datapoint mode is disabled", async () => {
+                const dates = await getHeatingPeriodDates({
+                    config: {
+                        HeatingPeriodAsDP: false,
+                        FixHeatingPeriodStart: "10.01",
+                        FixHeatingPeriodEnd: "20.02",
+                    },
+                    getStateAsync: async () => {
+                        throw new Error("datapoints should not be read");
+                    },
+                });
+
+                expect(dates).to.deep.equal({ start: ["10", "01"], end: ["20", "02"] });
+            });
+
+            it("uses both datapoint values when datapoint mode is enabled", async () => {
+                const states = {
+                    FixHeatingPeriodStart: { val: "01.10" },
+                    FixHeatingPeriodEnd: { val: "31.03." },
+                };
+                const dates = await getHeatingPeriodDates({
+                    config: {
+                        HeatingPeriodAsDP: true,
+                        FixHeatingPeriodStart: "01.01",
+                        FixHeatingPeriodEnd: "01.02",
+                    },
+                    getStateAsync: async (id) => states[id],
+                });
+
+                expect(dates).to.deep.equal({ start: ["01", "10"], end: ["31", "03"] });
+            });
+
+            it("rejects missing datapoint values instead of falling back to configuration", async () => {
+                let error;
+                try {
+                    await getHeatingPeriodDates({
+                        config: {
+                            HeatingPeriodAsDP: true,
+                            FixHeatingPeriodStart: "01.10",
+                            FixHeatingPeriodEnd: "31.03",
+                        },
+                        getStateAsync: async (id) => id === "FixHeatingPeriodStart" ? { val: "01.10" } : null,
+                    });
+                } catch (e) {
+                    error = e;
+                }
+
+                expect(error).to.be.instanceOf(Error);
+                expect(error.message).to.include("FixHeatingPeriodEnd");
+            });
+
+            it("preserves supported date separators and rejects impossible calendar dates", () => {
+                expect(parseDayMonth("1/4", "date")).to.deep.equal(["01", "04"]);
+                expect(parseDayMonth("29.02", "date")).to.deep.equal(["29", "02"]);
+                expect(() => parseDayMonth("31.04", "date")).to.throw("invalid day");
+            });
+
+            it("checks ordinary and year-crossing periods inclusively by calendar day", () => {
+                const winterStart = parseDayMonth("01.10", "start");
+                const winterEnd = parseDayMonth("31.03", "end");
+                expect(isInHeatingPeriod(winterStart, winterEnd, new Date(2026, 9, 1, 0, 0))).to.equal(true);
+                expect(isInHeatingPeriod(winterStart, winterEnd, new Date(2027, 2, 31, 23, 59))).to.equal(true);
+                expect(isInHeatingPeriod(winterStart, winterEnd, new Date(2026, 5, 15))).to.equal(false);
+
+                const summerStart = parseDayMonth("01.04", "start");
+                const summerEnd = parseDayMonth("30.09", "end");
+                expect(isInHeatingPeriod(summerStart, summerEnd, new Date(2026, 6, 15))).to.equal(true);
+                expect(isInHeatingPeriod(summerStart, summerEnd, new Date(2026, 10, 15))).to.equal(false);
+
+                const leapDayStart = parseDayMonth("29.02", "start");
+                const marchEnd = parseDayMonth("31.03", "end");
+                expect(isInHeatingPeriod(leapDayStart, marchEnd, new Date(2026, 1, 28))).to.equal(false);
+                expect(isInHeatingPeriod(leapDayStart, marchEnd, new Date(2026, 2, 1))).to.equal(true);
+            });
+        });
+
         describe("CheckOverride", () => {
             let originalTimers;
             let activeTimers;
