@@ -35,6 +35,7 @@
   "ExtendOverride": "розширене перевизначення при зміні температури",
   "FixHeatingPeriodEnd": "закінчення опалювального періоду",
   "FixHeatingPeriodStart": "початок опалювального періоду",
+  "HeatingPeriodAsDP": "Керувати опалювальним періодом через стани",
   "FixTempIfNoHeatingPeriod": "Виправте температуру, якщо немає періоду нагрівання",
   "General Maintenance": "Загальне технічне обслуговування",
   "GeneralProfileSettings": "Загальні налаштування профілю",

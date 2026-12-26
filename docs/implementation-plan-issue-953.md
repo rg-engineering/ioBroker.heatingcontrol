@@ -2,7 +2,7 @@
 
 **Issue:** [#953 – HeatingPeriodAsDP funktioniert nicht korrekt](https://github.com/rg-engineering/ioBroker.heatingcontrol/issues/953)
 **Arbeits-Branch:** `feature/issue-953-heating-period-datapoints`
-**Status:** Phase 1 und 2 implementiert; Phase 3 und weitere Phasen sind nicht freigegeben.
+**Status:** Phase 1 bis 3 implementiert; Phase 4 ist nicht freigegeben.
 
 ## Ziel und Umfang
 
@@ -47,12 +47,12 @@ Nicht im Umfang: Neugestaltung der Heizungssteuerung oder sonstige unabhängige 
 3. Vorhandene Datums-States werden nicht gelöscht. Sie werden nur angelegt, abonniert und als Quelle verwendet, wenn `UseFixHeatingPeriod` und `HeatingPeriodAsDP` aktiv sind; bei deaktivierter Option bleiben vorhandene States erhalten, werden schreibgeschützt und mit einer Beschreibung versehen.
 4. Die Info-States `info.FixHeatingPeriodStart` und `info.FixHeatingPeriodEnd` spiegeln die aktive Quelle wider. Im DP-Modus stammen sie aus denselben validierten States; ungültige Werte werden protokolliert und nicht durch Config-Werte ersetzt.
 
-### Phase 3 – Admin-Oberfläche und Übersetzungen
+### Phase 3 – Admin-Oberfläche und Übersetzungen (implementiert)
 
-1. Raum- und Funktionsauswahl als UI-Zustand halten und bei deren Änderung kein `changeNative()` aufrufen.
-2. `roomSelector` und `functionSelector` aus dem persistierten Konfigurationsmodell entfernen, sofern keine andere Laufzeitabhängigkeit besteht. Falls bestehende Instanzen diese Felder enthalten, sie ignorieren bzw. kompatibel einlesen, aber nicht weiter als Änderung speichern.
-3. Prüfen, ob die Auswahl beim Wechsel zwischen Admin-Tabs erhalten bleiben muss. Falls ja, UI-State in der Admin-App halten, nicht in `native` persistieren.
-4. Übersetzung für `HeatingPeriodAsDP` mindestens in `de.json` und `en.json` ergänzen; weitere gepflegte Admin-Sprachen gemäß Projektworkflow aktualisieren.
+1. Raum- und Funktionsauswahl werden als Admin-UI-Zustand geführt; ihre Änderung ruft kein `changeNative()` auf. Echte Änderungen an Raumdaten bleiben konfigurationswirksam.
+2. `roomSelector` und `functionSelector` sind aus dem Konfigurationstyp entfernt. Alte Native-Werte werden nur als Initial-Fallback gelesen und beim nächsten Konfigurationswechsel, Import oder Export nicht weitergegeben.
+3. Da Admin-Tabs unmounten, liegen die Auswahlwerte im übergeordneten App-State und werden instanzbezogen in `localStorage` gespeichert; sie bleiben so über Tabwechsel und erneutes Öffnen des Admins erhalten.
+4. Die fehlende Übersetzung für `HeatingPeriodAsDP` wurde in allen elf von der Admin-App geladenen Sprachdateien ergänzt.
 
 ### Phase 4 – Defaults und Dokumentation
 
@@ -70,7 +70,7 @@ Die vorhandenen Unit-Tests liegen in `test/unit.js`; neue Fälle sollten in das 
 - Ein fehlender/ungültiger DP-Wert wird nachvollziehbar gemeldet und führt nicht zu einer falsch als gültig behandelten Periode.
 - Periode innerhalb eines Kalenderjahres, Periode über den Jahreswechsel, Start-/Endgrenzen sowie ungültiger Kalendertag.
 - DP-Änderung aktualisiert sowohl Cron-Planung als auch `HeatingPeriodActive` ohne Adapterneustart.
-- Raum-/Funktionsauswahl ruft keine native Konfigurationsänderung aus und erzeugt keine Dirty-Markierung; echte Änderungen an Raumdaten bleiben speicherbar.
+- Raum-/Funktionsauswahl ruft keine native Konfigurationsänderung aus und erzeugt keine Dirty-Markierung; die Auswahl bleibt über Tabwechsel erhalten und echte Änderungen an Raumdaten bleiben speicherbar.
 
 ## Abnahmekriterien
 

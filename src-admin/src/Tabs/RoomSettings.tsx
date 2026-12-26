@@ -50,6 +50,10 @@ interface SettingsProps {
     systemConfig: ioBroker.SystemConfigObject;
     rooms?: Record<string, ioBroker.EnumObject>;
     functions?: Record<string, ioBroker.EnumObject>;
+    selectedRoom: string;
+    selectedFunction: string;
+    onSelectedRoomChange: (selectedRoom: string) => void;
+    onSelectedFunctionChange: (selectedFunction: string) => void;
     alive: boolean;
 }
 
@@ -115,14 +119,13 @@ export default function RoomSettings(props: SettingsProps): React.JSX.Element {
         return nativeCopy;
     };
 
-    // Lokaler State für die aktuell ausgewählte Raum-ID
-    const [selectedRoom, setSelectedRoom] = useState<string>(() => (props.native as any).roomSelector ?? '');
-    const [selectedFunction, setSelectedFunction] = useState<string>(() => (props.native as any).functionSelector ?? '');
+    const selectedRoom = props.selectedRoom;
+    const selectedFunction = props.selectedFunction;
 
     // Lokaler State: isActive für den aktuell ausgewählten Raum
     const [roomIsActive, setRoomIsActive] = useState<boolean>(() => {
         try {
-            const cur = findRoom((props.native as any).roomSelector ?? '');
+            const cur = findRoom(selectedRoom);
             return !!(cur && cur.isActive);
         } catch {
             return false;
@@ -219,21 +222,6 @@ export default function RoomSettings(props: SettingsProps): React.JSX.Element {
     }, [props.functions]);
 
 
-
-    // Wenn die prop-Config von außen geändert wird, lokalen State anpassen
-    useEffect(() => {
-        const external = (props.native as any).roomSelector ?? '';
-        if (external !== selectedRoom) {
-            setSelectedRoom(external);
-        }
-    }, [props.native.roomSelector]);
-
-    useEffect(() => {
-        const external = (props.native as any).functionSelector ?? '';
-        if (external !== selectedFunction) {
-            setSelectedFunction(external);
-        }
-    }, [props.native.functionSelector]);
 
     // Wenn sich selectedRoom oder props.native.rooms ändert, alles neu laden
     useEffect(() => {
@@ -352,21 +340,12 @@ export default function RoomSettings(props: SettingsProps): React.JSX.Element {
     // onChange-Handler für die Selectbox (korrekter Typ für MUI Select)
     const handleRoomChange = (event: SelectChangeEvent<string>):void => {
         const value = event.target.value ?? '';
-        setSelectedRoom(value);
+        props.onSelectedRoomChange(value);
 
         setCheckThermostatsResult("");
         setCheckActorsResult("");
         setCheckSensorsResult("");
         setCheckAddTempSensorsResult("");
-
-        // Neue native Konfiguration mit dem gewählten Raum
-        const newNative = {
-            ...(props.native as any),
-            roomSelector: value,
-        } as HeatingControlAdapterConfig;
-
-        // Persistiere die Auswahl durch changeNative
-        props.changeNative(newNative);
     };
 
 
@@ -374,15 +353,7 @@ export default function RoomSettings(props: SettingsProps): React.JSX.Element {
     // onChange-Handler für die Selectbox (korrekter Typ für MUI Select)
     const handleFunctionChange = (event: SelectChangeEvent<string>):void => {
         const value = event.target.value ?? '';
-        setSelectedFunction(value);
-
-        // Persistiere die Auswahl durch changeNative (wie bei roomSelector)
-        const newNative = {
-            ...(props.native as any),
-            functionSelector: value,
-        } as HeatingControlAdapterConfig;
-
-        props.changeNative(newNative);
+        props.onSelectedFunctionChange(value);
     };
 
     // Änderungen an einer Thermostat-Zeile
