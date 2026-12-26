@@ -17,7 +17,7 @@ const utils = require("@iobroker/adapter-core");
 
 //const findObjectByKey = require("./lib/support_tools.js").findObjectByKey;
 const GetCurrentProfile = require("./lib/database").GetCurrentProfile;
-const { getHeatingPeriodDates, isInHeatingPeriod } = require("./lib/heating-period");
+const { refreshHeatingPeriod } = require("./lib/heating-period");
 
 const { existsSync, mkdirSync } = require('node:fs');
 const { join } = require('node:path');
@@ -757,8 +757,10 @@ async function HandleStateChangeGeneral(id, state) {
             bRet = true;
             ChangeStatus(ids[2], "all", state.val);
         } else if (ids[2] == "FixHeatingPeriodStart" || ids[2] == "FixHeatingPeriodEnd") {
-            bRet = true;
-            await CreateCron4HeatingPeriod();
+            if (adapter.config.UseFixHeatingPeriod && adapter.config.HeatingPeriodAsDP) {
+                bRet = true;
+                await refreshHeatingPeriod(adapter, CreateCron4HeatingPeriod);
+            }
         } else if (ids[4] == "TemperaturOverride") {
             //heatingcontrol.0.Rooms.Küche.TemperaturOverride
             bRet = true;
@@ -942,13 +944,9 @@ async function HandleStateChangeDevices(id, state) {
 async function checkHeatingPeriod() {
     if (adapter.config.UseFixHeatingPeriod) {
         try {
-            const heatingPeriod = await getHeatingPeriodDates(adapter);
+            const heatingPeriod = await refreshHeatingPeriod(adapter);
             adapter.log.info("initial check for heating period between " + heatingPeriod.start.join(".") + " and " + heatingPeriod.end.join("."));
-
-            const isHeatingPeriod = isInHeatingPeriod(heatingPeriod.start, heatingPeriod.end);
-            adapter.log.info("heating period is " + JSON.stringify(isHeatingPeriod));
-
-            await adapter.setStateAsync("HeatingPeriodActive", { ack: false, val: isHeatingPeriod });
+            adapter.log.info("heating period is " + JSON.stringify(heatingPeriod.isActive));
         } catch (e) {
             adapter.log.error("exception catch in checkHeatingPeriod [" + e + "] ");
         }

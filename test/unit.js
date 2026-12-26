@@ -3,7 +3,7 @@ const { expect } = require("chai");
 const { tests } = require("@iobroker/testing");
 const { CheckOverride } = require("../lib/database.js");
 const { CreateDatapoints } = require("../lib/datapoints.js");
-const { getHeatingPeriodDates, isInHeatingPeriod, parseDayMonth } = require("../lib/heating-period.js");
+const { getHeatingPeriodDates, isInHeatingPeriod, parseDayMonth, refreshHeatingPeriod } = require("../lib/heating-period.js");
 
 function createOverrideAdapter({ temperature, duration, overrideMode = 1, extendOverride = false }) {
     const states = {
@@ -38,6 +38,7 @@ function createDatapointAdapter() {
         }],
     ]);
     const errors = [];
+    const states = new Map();
     return {
         config: {
             rooms: [{ name: "Living", isActive: true }],
@@ -57,6 +58,7 @@ function createDatapointAdapter() {
             regulatorType: 0,
         },
         objects,
+        states,
         errors,
         log: {
             debug: () => undefined,
@@ -73,6 +75,8 @@ function createDatapointAdapter() {
             objects.set(id, { ...current, common: { ...current.common, ...patch.common } });
         },
         getAdapterObjectsAsync: async () => Object.fromEntries(objects),
+        getStateAsync: async (id) => states.get(id) || null,
+        setStateAsync: async (id, state) => states.set(id, state),
     };
 }
 
@@ -145,6 +149,29 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(parseDayMonth("1/4", "date")).to.deep.equal(["01", "04"]);
                 expect(parseDayMonth("29.02", "date")).to.deep.equal(["29", "02"]);
                 expect(() => parseDayMonth("31.04", "date")).to.throw("invalid day");
+            });
+
+            it("reschedules and updates the active state from one current datapoint snapshot", async () => {
+                const states = {
+                    FixHeatingPeriodStart: { val: "01.01", ack: true },
+                    FixHeatingPeriodEnd: { val: "31.12", ack: true },
+                };
+                const events = [];
+                const adapter = {
+                    config: { UseFixHeatingPeriod: true, HeatingPeriodAsDP: true, FixHeatingPeriodStart: "01.02", FixHeatingPeriodEnd: "02.02" },
+                    getStateAsync: async (id) => states[id],
+                    setStateAsync: async (id, state) => events.push({ type: "state", id, state }),
+                };
+
+                const result = await refreshHeatingPeriod(adapter, async (dates) => events.push({ type: "cron", dates }));
+
+                expect(events).to.deep.equal([
+                    { type: "cron", dates: { start: ["01", "01"], end: ["31", "12"] } },
+                    { type: "state", id: "HeatingPeriodActive", state: { ack: false, val: true } },
+                    { type: "state", id: "info.FixHeatingPeriodStart", state: { ack: true, val: "01.01" } },
+                    { type: "state", id: "info.FixHeatingPeriodEnd", state: { ack: true, val: "31.12" } },
+                ]);
+                expect(result).to.deep.equal({ start: ["01", "01"], end: ["31", "12"], isActive: true });
             });
 
             it("checks ordinary and year-crossing periods inclusively by calendar day", () => {
@@ -320,6 +347,25 @@ tests.unit(path.join(__dirname, ".."), {
                 expect(roomState.states).to.deep.equal(overrideDurations);
                 expect(visState).to.include({ role: "value.select", type: "string", unit: "" });
                 expect(visState.states).to.deep.equal(overrideDurations);
+            });
+
+            it("retains existing heating-period states but makes them read-only when disabled", async () => {
+                const adapter = createDatapointAdapter();
+                adapter.config.UseFixHeatingPeriod = true;
+                adapter.config.HeatingPeriodAsDP = true;
+
+                await CreateDatapoints(adapter, "en");
+                expect(adapter.objects.get("FixHeatingPeriodStart").common.write).to.equal(true);
+                adapter.config.HeatingPeriodAsDP = false;
+
+                await CreateDatapoints(adapter, "en");
+
+                expect(adapter.objects.has("FixHeatingPeriodStart")).to.equal(true);
+                expect(adapter.objects.get("FixHeatingPeriodStart").common).to.include({
+                    write: false,
+                    desc: "Only used when UseFixHeatingPeriod and HeatingPeriodAsDP are enabled.",
+                });
+                expect(adapter.objects.get("FixHeatingPeriodEnd").common.write).to.equal(false);
             });
         });
     },

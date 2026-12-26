@@ -2,7 +2,7 @@
 
 **Issue:** [#953 – HeatingPeriodAsDP funktioniert nicht korrekt](https://github.com/rg-engineering/ioBroker.heatingcontrol/issues/953)
 **Arbeits-Branch:** `feature/issue-953-heating-period-datapoints`
-**Status:** Phase 1 implementiert; Phase 2 und weitere Phasen sind nicht freigegeben.
+**Status:** Phase 1 und 2 implementiert; Phase 3 und weitere Phasen sind nicht freigegeben.
 
 ## Ziel und Umfang
 
@@ -40,12 +40,12 @@ Nicht im Umfang: Neugestaltung der Heizungssteuerung oder sonstige unabhängige 
 5. Den aktiven Zeitraum korrekt für normale und über Jahreswechsel laufende Perioden berechnen. Datumskonstruktion darf nicht von Tageswerten des aktuellen Datums abhängen, die bei `setMonth`/`setDate` in einen anderen Monat rollen.
 6. Vorhandenes Randverhalten (Beginn/Ende des Zeitraums, Zeitzone sowie Cron-Ausführungszeiten) prüfen und in Tests festhalten, statt es unbeabsichtigt zu ändern.
 
-### Phase 2 – Laufzeitänderungen und State-Lifecycle
+### Phase 2 – Laufzeitänderungen und State-Lifecycle (implementiert)
 
-1. Nach gültiger Änderung eines Start-/End-States Cron-Jobs neu aufsetzen und unmittelbar danach die aktuelle Heizperiodenaktivität neu berechnen.
-2. Sicherstellen, dass bestätigte (acknowledged) States und initiale Defaults zuverlässig gelesen werden, bevor die erste Statusberechnung erfolgt.
-3. Für deaktivierte Optionen festlegen, wie vorhandene States behandelt werden. Empfehlung: States nicht unbedacht löschen, da Skripte davon abhängen können; sie bei deaktivierter DP-Steuerung nicht mehr als Quelle abonnieren/verwenden und ihre Bedienbarkeit bzw. Beschreibung nachvollziehbar halten.
-4. Info-States `info.FixHeatingPeriodStart` und `info.FixHeatingPeriodEnd` sollen dieselbe aktive Quelle widerspiegeln, oder eindeutig als reine Instanz-Konfigurationswerte bezeichnet werden.
+1. Bei einer gültigen Änderung eines Start-/End-States werden Cron-Jobs neu aufgesetzt und anschließend wird `HeatingPeriodActive` sofort neu berechnet. Beide Aktionen verwenden denselben validierten State-Snapshot.
+2. Die Initialisierung wartet `SetDefaults()` ab, bevor `checkHeatingPeriod()` ausgeführt wird. Die gemeinsame Quellenwahl liest die aktuellen State-Werte unabhängig davon, ob sie bestätigt (`ack`) sind.
+3. Vorhandene Datums-States werden nicht gelöscht. Sie werden nur angelegt, abonniert und als Quelle verwendet, wenn `UseFixHeatingPeriod` und `HeatingPeriodAsDP` aktiv sind; bei deaktivierter Option bleiben vorhandene States erhalten, werden schreibgeschützt und mit einer Beschreibung versehen.
+4. Die Info-States `info.FixHeatingPeriodStart` und `info.FixHeatingPeriodEnd` spiegeln die aktive Quelle wider. Im DP-Modus stammen sie aus denselben validierten States; ungültige Werte werden protokolliert und nicht durch Config-Werte ersetzt.
 
 ### Phase 3 – Admin-Oberfläche und Übersetzungen
 
@@ -85,5 +85,3 @@ Die vorhandenen Unit-Tests liegen in `test/unit.js`; neue Fälle sollten in das 
 
 - Ob nach außen nur `DD.MM` gelten soll oder zur Kompatibilität bestehende Trennzeichenvarianten weiterhin akzeptiert werden.
 - Welcher Standard-Endtag gelten soll: `31.03` aus der Instanzkonfiguration oder `01.04` aus den bisherigen Datenpunkt-Defaults.
-- Ob die `info.*`-States die aktive Datenpunktquelle oder ausschließlich Instanzwerte abbilden sollen.
-- Ob deaktivierte DP-Steuerung erzeugte States unverändert bestehen lässt oder deren Metadaten aktualisiert.
