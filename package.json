@@ -34,7 +34,7 @@
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.6",
     "@tsconfig/node22": "^22.0.8",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "@types/node": "^22.20.8"
   },
   "main": "main.js",
