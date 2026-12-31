@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "heatingcontrol",
-    "version": "3.4.2",
+    "version": "3.4.3",
     "news": {
+      "3.4.3": {
+        "en": "bug fix issue #953: HeatingPeriod configuration from datapoints",
+        "de": "Bugfix #953: Heizperiode von Datenpunkten aus einrichten",
+        "ru": "исправление ошибки #953: настройка HeatingPeriod из точек данных",
+        "pt": "bug fix #953: Configuração do HeatingPeriod a partir de datapoints",
+        "nl": "probleemoplossing #953: configuratie van de HeatingPeriod op basis van datapunten",
+        "fr": "bug fix #953 : configuration de HeatingPeriod à partir de points de données",
+        "it": "bug fix issue #953: configurazione HeatingPeriod da datapoint",
+        "es": "bug fix issue #953: HeatingPeriod configuration from datapoints",
+        "pl": "problem z naprawą błędu #953: konfiguracja HeatingPeriod z punktów danych",
+        "uk": "Виправлено помилку #953: конфігурація HeatingPeriod з точок даних",
+        "zh-cn": "错误修复问题 #953：来自数据点的 HeatingPeriod 配置"
+      },
       "3.4.2": {
         "en": "Added the message \"help\": a description of the profiles, states and all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nFixed: the messages \"listRooms\" and \"listFunctions\" now answer (with an error, they are no longer implemented) and \"Test\" answers, so the sender no longer waits forever\nFix updating active overrides when temperature or duration changes; add preset duration choices.\ndependencies updated\nUse theme-aware tab colors and shared baseline and scrollbar styles in the admin UI.\nImprove tab layout on narrow screens and align loading and OID controls with the active theme.",
         "de": "Nachricht „Hilfe“ hinzugefügt: Profile, Staaten und alle Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.Help\nBehoben: Die Nachrichten „ListRooms“ und „ListFunctions“ antworten nun (fehlerhaft, nicht mehr implementiert) und „Test“, sodass der Absender nicht mehr ewig wartet\nAktualisiere aktive Overrides bei Temperatur oder Dauer; füge Voreinstellungen hinzu.\nAbhängigkeiten aktualisiert\nVerwenden Sie themenspezifische Tabfarben und Grundlinien in der Admin-UI.\nVerbessern Sie das Tab-Layout auf schmalen Bildschirmen und passen Sie Lader und OID an.",
@@ -80,19 +93,6 @@
         "pl": "fix in migrate data: czekać, aż lista pokoju jest dostępna i sprawdzić, czy lista pokoju jest pusta, w przeciwnym razie nie migracja danych, aby uniknąć usunięcia pokoi\nchangelog _ old.md dodany",
         "uk": "виправити в мігрувати дані: чекати, поки список номерів доступний і перевірте, якщо список номерів порожній, інакше не мигратувати дані, щоб уникнути видалення номерів\njavascript licenses api веб-сайт go1.13.8",
         "zh-cn": "在迁移数据中固定 : 等待, 等待房间列表可用, 并检查房间列表是否为空, 否则不迁移数据以避免删除房间 \n已添加 changelog old.md"
-      },
-      "3.1.2": {
-        "en": "some logs in migrate data",
-        "de": "einige protokolle in migrieren daten",
-        "ru": "некоторые журналы в миграционных данных",
-        "pt": "alguns logs em dados de migração",
-        "nl": "sommige logs in migrerende gegevens",
-        "fr": "certains journaux dans les données de migration",
-        "it": "alcuni registri in dati di migrazione",
-        "es": "algunos registros en datos de migración",
-        "pl": "niektóre logi w danych migracyjnych",
-        "uk": "деякі журнали в міграції даних",
-        "zh-cn": "迁移数据中的一些日志"
       }
     },
     "titleLang": {
