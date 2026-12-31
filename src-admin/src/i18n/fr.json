@@ -35,6 +35,7 @@
   "ExtendOverride": "prolonger la dérogation lorsque la température est modifiée",
   "FixHeatingPeriodEnd": "fin de la période de chauffage",
   "FixHeatingPeriodStart": "début de la période de chauffage",
+  "HeatingPeriodAsDP": "Utiliser des états pour contrôler la période de chauffage",
   "FixTempIfNoHeatingPeriod": "Fixer la température s'il n'y a pas de période de chauffage",
   "General Maintenance": "Entretien général",
   "GeneralProfileSettings": "Paramètres généraux du profil",

@@ -35,6 +35,7 @@
   "ExtendOverride": "wydłużenie override w przypadku zmiany temperatury",
   "FixHeatingPeriodEnd": "koniec okresu grzewczego",
   "FixHeatingPeriodStart": "początek okresu grzewczego",
+  "HeatingPeriodAsDP": "Używaj stanów do sterowania okresem grzewczym",
   "FixTempIfNoHeatingPeriod": "Napraw temperaturę, jeśli nie ma okresu ogrzewania",
   "General Maintenance": "Ogólna konserwacja",
   "GeneralProfileSettings": "Ogólne ustawienia profilu",

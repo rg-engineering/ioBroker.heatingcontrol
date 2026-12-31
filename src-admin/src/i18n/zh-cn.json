@@ -35,6 +35,7 @@
   "ExtendOverride": "温度变化时延长覆盖范围",
   "FixHeatingPeriodEnd": "供暖期结束",
   "FixHeatingPeriodStart": "供暖期开始",
+  "HeatingPeriodAsDP": "通过状态控制供暖期",
   "FixTempIfNoHeatingPeriod": "如果没有加热期，则固定温度",
   "General Maintenance": "一般维护",
   "GeneralProfileSettings": "常规配置文件设置",

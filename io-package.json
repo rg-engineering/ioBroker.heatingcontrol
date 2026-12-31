@@ -227,6 +227,7 @@
     "Path2PresentDP": "",
     "PublicHolidayLikeSunday": true,
     "UseFixHeatingPeriod": false,
+    "HeatingPeriodAsDP": false,
     "FixHeatingPeriodStart": "01.10.",
     "FixHeatingPeriodEnd": "31.03.",
     "TemperatureDecrease": 3,

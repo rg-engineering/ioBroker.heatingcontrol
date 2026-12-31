@@ -34,6 +34,7 @@
   "ExtendOverride": "Override erweitern, wenn die Temperatur geändert wird",
   "FixHeatingPeriodEnd": "Ende der Heizperiode",
   "FixHeatingPeriodStart": "Beginn der Heizperiode",
+  "HeatingPeriodAsDP": "Heizperiode über Datenpunkte steuern",
   "FixTempIfNoHeatingPeriod": "Feste Temperatur, wenn keine Heizperiode",
   "GeneralProfileSettings": "Allgemeine Profileinstellungen",
   "GeneralSettings": "Allgemeine Einstellungen",

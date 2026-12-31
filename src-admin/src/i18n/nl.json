@@ -35,6 +35,7 @@
   "ExtendOverride": "verleng de overbrugging wanneer de temperatuur wordt gewijzigd",
   "FixHeatingPeriodEnd": "einde van de verwarmingsperiode",
   "FixHeatingPeriodStart": "begin van de verwarmingsperiode",
+  "HeatingPeriodAsDP": "Gebruik statussen voor de verwarmingsperiode",
   "FixTempIfNoHeatingPeriod": "Fix Temperatuur als er geen verwarmingsperiode is",
   "General Maintenance": "Algemeen onderhoud",
   "GeneralProfileSettings": "Algemene profielinstellingen",

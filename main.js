@@ -17,6 +17,7 @@ const utils = require("@iobroker/adapter-core");
 
 //const findObjectByKey = require("./lib/support_tools.js").findObjectByKey;
 const GetCurrentProfile = require("./lib/database").GetCurrentProfile;
+const { refreshHeatingPeriod } = require("./lib/heating-period");
 
 const { existsSync, mkdirSync } = require('node:fs');
 const { join } = require('node:path');
@@ -756,8 +757,10 @@ async function HandleStateChangeGeneral(id, state) {
             bRet = true;
             ChangeStatus(ids[2], "all", state.val);
         } else if (ids[2] == "FixHeatingPeriodStart" || ids[2] == "FixHeatingPeriodEnd") {
-            bRet = true;
-            await CreateCron4HeatingPeriod();
+            if (adapter.config.UseFixHeatingPeriod && adapter.config.HeatingPeriodAsDP) {
+                bRet = true;
+                await refreshHeatingPeriod(adapter, CreateCron4HeatingPeriod);
+            }
         } else if (ids[4] == "TemperaturOverride") {
             //heatingcontrol.0.Rooms.Küche.TemperaturOverride
             bRet = true;
@@ -939,58 +942,11 @@ async function HandleStateChangeDevices(id, state) {
 
 
 async function checkHeatingPeriod() {
-
     if (adapter.config.UseFixHeatingPeriod) {
-        adapter.log.info("initial check for heating period based on settings between " + adapter.config.FixHeatingPeriodStart + " and " + adapter.config.FixHeatingPeriodEnd);
         try {
-            
-            let isHeatingPeriod = false;
-
-            if (adapter.config.FixHeatingPeriodStart.length > 0 && adapter.config.FixHeatingPeriodEnd.length > 0) {
-                const StartPeriod = adapter.config.FixHeatingPeriodStart.split(/[.,/ -]/);
-                const EndPeriod = adapter.config.FixHeatingPeriodEnd.split(/[.,/ -]/);
-
-
-                if (StartPeriod.length >= 2 && EndPeriod.length >= 2) {
-
-                    const StartDate = new Date();
-                    StartDate.setDate(parseInt(StartPeriod[0]));
-                    StartDate.setMonth(parseInt(StartPeriod[1]) - 1);
-                    adapter.log.debug("Start " + StartDate.toDateString());
-
-                    const EndDate = new Date();
-                    EndDate.setDate(parseInt(EndPeriod[0]));
-                    EndDate.setMonth(parseInt(EndPeriod[1]) - 1);
-                    adapter.log.debug("End " + EndDate.toDateString());
-
-                    const now = new Date();
-
-                    //bei Jahreswechsel
-                    if (EndDate < StartDate) {
-                        if (now > EndDate) {
-                            //end already past, increase end year
-                            EndDate.setFullYear(EndDate.getFullYear() + 1);
-                            adapter.log.debug("corrected End " + EndDate.toDateString());
-                        } else {
-                            //else decrease Start year
-                            StartDate.setFullYear(StartDate.getFullYear() - 1);
-                            adapter.log.debug("corrected Start " + StartDate.toDateString());
-                        }
-                    }
-
-                    if (now >= StartDate && now <= EndDate) {
-                        adapter.log.debug("we are in period");
-                        isHeatingPeriod = true;
-                    } else {
-                        adapter.log.debug("we are not in period, after start " + StartDate.toDateString() + " and before end " + EndDate.toDateString());
-                        isHeatingPeriod = false;
-                    }
-                }
-            }
-
-            adapter.log.info("heating period is " + JSON.stringify(isHeatingPeriod));
-
-            await adapter.setStateAsync("HeatingPeriodActive", { ack: false, val: isHeatingPeriod });
+            const heatingPeriod = await refreshHeatingPeriod(adapter);
+            adapter.log.info("initial check for heating period between " + heatingPeriod.start.join(".") + " and " + heatingPeriod.end.join("."));
+            adapter.log.info("heating period is " + JSON.stringify(heatingPeriod.isActive));
         } catch (e) {
             adapter.log.error("exception catch in checkHeatingPeriod [" + e + "] ");
         }

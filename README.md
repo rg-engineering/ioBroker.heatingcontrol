@@ -95,7 +95,9 @@ Features:
 * number of profiles = if you need more then on profile increase that value. You can then select which profile will be used.
 * number of periods = define how many daily sections with different temperature you need. As more you set as more datapoints will be created. Better to use a low value (e.g. 5)
 * "public holiday like sunday = if you want to set target temperatures on public holiday like sunday enable that option. Otherwise public holiday settings are the same as on normal days
-* HeatingPeriod = start and end date of heating period. Used to set "HeatingPeriodActive" 
+* HeatingPeriod = start and end date of heating period. Used to set `HeatingPeriodActive`.
+* HeatingPeriodAsDP = disabled by default. When enabled together with `UseFixHeatingPeriod`, `FixHeatingPeriodStart` and `FixHeatingPeriodEnd` supply the dates for the initial status calculation and cron schedule. The default period is `01.10` through `31.03`; datapoint values contain day and month only (no year). One or two digits are accepted for each, with a dot, comma, slash, hyphen, or whitespace separator and an optional trailing dot. Valid changes immediately reschedule the heating-period cron jobs and recalculate `HeatingPeriodActive`. The `info.FixHeatingPeriodStart` and `info.FixHeatingPeriodEnd` states show the active values. Existing date states are retained but become read-only and are ignored when either `UseFixHeatingPeriod` or `HeatingPeriodAsDP` is disabled. See [issue #953](https://github.com/rg-engineering/ioBroker.heatingcontrol/issues/953) and its [implementation plan](docs/implementation-plan-issue-953.md).
+* Room and function selections in Room Settings are Admin UI preferences; they do not modify adapter configuration, while edits to room settings are still saved.
 
 
 

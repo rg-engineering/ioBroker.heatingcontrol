@@ -35,6 +35,7 @@
   "ExtendOverride": "extender la anulación cuando se cambia la temperatura",
   "FixHeatingPeriodEnd": "final del período de calefacción",
   "FixHeatingPeriodStart": "comienzo del período de calefacción",
+  "HeatingPeriodAsDP": "Controlar el período de calefacción mediante estados",
   "FixTempIfNoHeatingPeriod": "Fijar temperatura si no hay período de calentamiento",
   "General Maintenance": "Mantenimiento General",
   "GeneralProfileSettings": "Configuración general del perfil",

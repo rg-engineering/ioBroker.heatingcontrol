@@ -35,6 +35,7 @@
   "ExtendOverride": "продлить переопределение при изменении температуры",
   "FixHeatingPeriodEnd": "конец отопительного периода",
   "FixHeatingPeriodStart": "начало отопительного периода",
+  "HeatingPeriodAsDP": "Управлять отопительным периодом через состояния",
   "FixTempIfNoHeatingPeriod": "Исправить температуру, если нет периода отопления",
   "General Maintenance": "Общее техническое обслуживание",
   "GeneralProfileSettings": "Общие настройки профиля",

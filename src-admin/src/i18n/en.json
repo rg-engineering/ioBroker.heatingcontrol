@@ -34,6 +34,7 @@
   "ExtendOverride": "extend override when temperature is changed",
   "FixHeatingPeriodEnd": "end of Heating Period",
   "FixHeatingPeriodStart": "begin of Heating Period",
+  "HeatingPeriodAsDP": "Use datapoints for the heating period",
   "FixTempIfNoHeatingPeriod": "Fix Temperature if no heatingperiod",
   "GeneralProfileSettings": "General Profile Settings",
   "GeneralSettings": "General Settings",
