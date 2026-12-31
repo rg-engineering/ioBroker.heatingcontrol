@@ -294,6 +294,10 @@ When the adapter crashes or an other Code error happens, this error message that
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 --->
+
+### **WORK IN PROGRESS**
+* (René, copilot) bug fix issue #953: HeatingPeriod configuration from datapoints
+
 ### 3.4.2 (2026-12-22)
 * (René) bug fix unit tests
 * (GermanBluefox) Added the message "help": a description of the profiles, states and all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
